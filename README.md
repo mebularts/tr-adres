@@ -1,14 +1,24 @@
 # mebularts/tr-adres
 
+[![Packagist](https://img.shields.io/packagist/v/mebularts/tr-adres?color=0f9d58&label=Packagist)](https://packagist.org/packages/mebularts/tr-adres)
+[![PHP](https://img.shields.io/badge/PHP-%3E=8.0-777bb4?logo=php&logoColor=white)](#)
+[![Tests](https://img.shields.io/badge/tests-phpunit-green)](#)
+[![Pages](https://img.shields.io/badge/API-GitHub%20Pages-24292f?logo=github)](https://mebularts.github.io/tr-adres-api/)
+[![License](https://img.shields.io/badge/license-MIT-000)](LICENSE)
+[![Telegram](https://img.shields.io/badge/Telegram-@mebularts-009fff?logo=telegram&logoColor=white)](https://t.me/mebularts)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-Chat-25D366?logo=whatsapp&logoColor=white)](https://wa.me/12513160268)
+
 **SQL’siz, hazır JSON API ile Türkiye il → ilçe → mahalle → yol (cadde/sokak) zinciri.** PHP 8+ için “composer require” sonrası anında kullanılır. Varsayılan veri kaynağı: `https://mebularts.github.io/tr-adres-api` (GitHub Pages).
 
 Geliştirici: **@mebularts**
 
+---
+
 ## Öne Çıkanlar
-- ✅ Kurulum sonrası hazır: SQL import yok, sadece `composer require`.
+- ⚡ Anında kullanım: SQL import yok; sadece `composer require`.
 - 🌐 Ücretsiz statik JSON API (GitHub Pages) veya kendi host’unuz için base URL override.
-- ⚡ Dosya cache (30 gün varsayılan) + basit HTTP client; upper/title case desteği.
-- 🧩 Facade ile tek satırda `iller`, `ilceler`, `mahalleler`, `yollarByIlce` çağrıları.
+- 🧠 Akıllı cache (30 gün varsayılan) + hafif HTTP istemcisi; title/upper case desteği.
+- 🧩 Facade ile tek satırda `iller`, `ilceler`, `mahalleler`, `yollarByIlce`.
 - 🛠 CLI: ping, cache temizleme, örnek API kopyalama.
 - 🧪 PHPUnit testleri, checkout demo (il → ilçe → mahalle → yol dropdown zinciri).
 
