@@ -1,8 +1,16 @@
 vendor/
 composer.lock
 *.sql
+*.sql.gz
 *.zip
-/docs/build/
+*.7z
+*.tar
+*.tar.gz
+*.sqlite
+*.sqlite.gz
 /dist/
+/node_modules/
+/.idea/
+/.vscode/
 /tr-adres-api/
 /docs/v1/*.tmp
