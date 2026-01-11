@@ -1,0 +1,11 @@
+{
+    "version": "v1",
+    "generated_at": "2026-01-11T12:06:23Z",
+    "counts": {
+        "iller": 81,
+        "ilceler": 973,
+        "mahalleler": 61182,
+        "yollar": 1254406
+    },
+    "case": "titlecase"
+}

@@ -1,0 +1,8 @@
+vendor/
+composer.lock
+*.sql
+*.zip
+/docs/build/
+/dist/
+/tr-adres-api/
+/docs/v1/*.tmp

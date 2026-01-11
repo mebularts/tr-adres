@@ -1,0 +1,33 @@
+{
+  "name": "mebularts/tr-adres",
+  "description": "Turkiye il/ilce/mahalle/yol verisi icin SQL'siz PHP istemcisi (statik JSON API)",
+  "type": "library",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "@mebularts"
+    }
+  ],
+  "require": {
+    "php": ">=8.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10"
+  },
+  "autoload": {
+    "psr-4": {
+      "Mebularts\\TrAdres\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Mebularts\\TrAdres\\Tests\\": "tests/"
+    }
+  },
+  "bin": [
+    "bin/tr-adres"
+  ],
+  "scripts": {
+    "test": "phpunit"
+  }
+}

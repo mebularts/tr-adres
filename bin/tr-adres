@@ -1,0 +1,156 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Mebularts\TrAdres\Exception\TrAdresException;
+use Mebularts\TrAdres\Support\FileCache;
+use Mebularts\TrAdres\Support\HttpClient;
+use Mebularts\TrAdres\TrAdres;
+
+$autoload = __DIR__ . '/../vendor/autoload.php';
+if (!is_file($autoload)) {
+    $autoload = __DIR__ . '/../autoload.php';
+}
+if (is_file($autoload)) {
+    require $autoload;
+}
+
+main($argv);
+
+function main(array $argv): void
+{
+    [$command, $options] = parseArgs($argv);
+
+    try {
+        switch ($command) {
+            case 'help':
+                printHelp();
+                break;
+            case 'api:ping':
+                $baseUrl = $options['base-url'] ?? getenv('TR_ADRES_BASE_URL') ?: TrAdres::DEFAULT_BASE_URL;
+                pingApi($baseUrl);
+                break;
+            case 'cache:clear':
+                (new FileCache())->clear();
+                echo "Cache temizlendi.\n";
+                break;
+            case 'publish:api':
+                $to = $options['to'] ?? '';
+                if ($to === '') {
+                    throw new TrAdresException('Eksik parametre: --to=/hedef/klasor');
+                }
+                $from = $options['from'] ?? (__DIR__ . '/../docs/v1');
+                publishApi($from, $to);
+                echo "Ornek API dosyalari kopyalandi: {$to}\n";
+                break;
+            default:
+                printHelp();
+                exit($command === 'help' ? 0 : 1);
+        }
+    } catch (TrAdresException $e) {
+        fwrite(STDERR, "[HATA] {$e->getMessage()}\n");
+        exit(1);
+    } catch (Throwable $e) {
+        fwrite(STDERR, "[HATA] {$e->getMessage()}\n");
+        exit(1);
+    }
+}
+
+/**
+ * @return array{0:string,1:array<string,string>}
+ */
+function parseArgs(array $argv): array
+{
+    $command = $argv[1] ?? 'help';
+    $options = [];
+
+    for ($i = 2; $i < count($argv); $i++) {
+        $arg = $argv[$i];
+        if (!str_starts_with($arg, '--')) {
+            continue;
+        }
+        $parts = explode('=', $arg, 2);
+        $key = ltrim($parts[0], '-');
+        if (count($parts) === 2) {
+            $options[$key] = $parts[1];
+        } else {
+            $next = $argv[$i + 1] ?? null;
+            if ($next !== null && !str_starts_with($next, '--')) {
+                $options[$key] = $next;
+                $i++;
+            } else {
+                $options[$key] = '1';
+            }
+        }
+    }
+
+    return [$command, $options];
+}
+
+function printHelp(): void
+{
+    echo "tr-adres CLI\n";
+    echo "Kullanim: tr-adres <komut> [--opsiyon=value]\n\n";
+    echo "Komutlar:\n";
+    echo "  help                       Bu yardimi gosterir\n";
+    echo "  api:ping [--base-url=...]  Statik JSON API erisimini dogrular\n";
+    echo "  cache:clear                File cache'ini temizler\n";
+    echo "  publish:api --to=PATH [--from=PATH]\n";
+    echo "                             Ornek docs/v1 statik JSON dosyalarini PATH altina kopyalar\n";
+    echo "\nVarsayilan base URL: " . TrAdres::DEFAULT_BASE_URL . "\n";
+    echo "ENV: TR_ADRES_BASE_URL, TR_ADRES_CACHE_DIR, TR_ADRES_CACHE_TTL_DAYS\n";
+}
+
+function pingApi(string $baseUrl): void
+{
+    $client = new HttpClient();
+    $url = rtrim($baseUrl, '/') . '/v1/iller.json';
+    $json = $client->get($url);
+    $decoded = json_decode($json, true);
+    if (!is_array($decoded) || $decoded === []) {
+        throw new TrAdresException('API ping basarisiz: bos veya gecersiz yanit.');
+    }
+
+    echo "API hazir: {$baseUrl}\n";
+}
+
+function publishApi(string $from, string $to): void
+{
+    $src = rtrim($from, DIRECTORY_SEPARATOR);
+    if (is_dir($src . DIRECTORY_SEPARATOR . 'v1')) {
+        $src .= DIRECTORY_SEPARATOR . 'v1';
+    }
+
+    if (!is_dir($src)) {
+        throw new TrAdresException('Kaynak klasor bulunamadi: ' . $src);
+    }
+
+    $dst = rtrim($to, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'v1';
+    copyDir($src, $dst);
+}
+
+function copyDir(string $src, string $dst): void
+{
+    if (!is_dir($dst) && !mkdir($dst, 0777, true) && !is_dir($dst)) {
+        throw new TrAdresException('Hedef klasor olusturulamadi: ' . $dst);
+    }
+
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST
+    );
+
+    foreach ($it as $item) {
+        $target = $dst . DIRECTORY_SEPARATOR . $it->getSubPathName();
+        if ($item->isDir()) {
+            if (!is_dir($target) && !mkdir($target, 0777, true) && !is_dir($target)) {
+                throw new TrAdresException('Klasor olusturulamadi: ' . $target);
+            }
+            continue;
+        }
+        if (!copy((string) $item, $target)) {
+            throw new TrAdresException('Kopyalama hatasi: ' . $target);
+        }
+    }
+}
